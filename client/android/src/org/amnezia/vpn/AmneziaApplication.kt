@@ -17,6 +17,7 @@ class AmneziaApplication : QtApplication(), CameraXConfig.Provider {
             Os.setenv("QT_ANDROID_DEBUGGER_MAIN_THREAD_SLEEP_MS", "0", true)
         }
         super.onCreate()
+        LegacyKeyStore.prepare()
         Prefs.init(this)
         Log.init(this)
         VpnStateStore.init(this)
