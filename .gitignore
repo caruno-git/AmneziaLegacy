@@ -147,3 +147,8 @@ DeveloperIdApplicationCertificate.p12
 DeveloperIdInstallerCertificate.p12
 
 gwenv.sh
+
+*.p12
+*.jks
+*.keystore
+password.txt
