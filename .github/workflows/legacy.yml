@@ -1,0 +1,54 @@
+name: Android 8 ARM64
+on:
+  push:
+    branches: [android8]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: legacy-arm64
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      QT_VERSION: '6.10.1'
+      ANDROID_NDK_VERSION: '27.0.11718014'
+      APP_ANDROID_MIN_SDK: '26'
+      ANDROID_PLATFORM: android-26
+      ANDROID_ABI: arm64-v8a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 ndk;27.0.11718014"
+      - name: Install build dependencies
+        run: |
+          pip install conan==2.28.0 lief==0.17.6 aqtinstall
+          conan profile detect
+          for pair in 'desktop linux_gcc_64' 'android android_arm64_v8a'; do
+            read -r target arch <<< "$pair"
+            aqt install-qt linux "$target" "$QT_VERSION" "$arch" -O "$RUNNER_TEMP/Qt" -m qtremoteobjects qt5compat qtimageformats qtshadertools
+          done
+      - name: Build from source
+        run: |
+          export QT_ROOT_PATH="$RUNNER_TEMP/Qt/$QT_VERSION"
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
+          export LEGACY_ENTROPY_LIB="$RUNNER_TEMP/libentropy.so"
+          bash deploy/legacy/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmneziaLegacy-arm64-unsigned
+          path: deploy/build/client/android-build/AmneziaVPN.apk
+          if-no-files-found: error

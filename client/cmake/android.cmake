@@ -1,7 +1,7 @@
 message("Client android ${CMAKE_ANDROID_ARCH_ABI} build")
 
 if(NOT DEFINED APP_ANDROID_MIN_SDK)
-    set(APP_ANDROID_MIN_SDK 28)
+    set(APP_ANDROID_MIN_SDK 26)
 endif()
 
 # Option to build Play variant (with Google Play Billing) instead of OSS
@@ -47,6 +47,11 @@ set(SOURCES ${SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/core/utils/installedAppsImageProvider.cpp
 )
 
+
+if(APP_ANDROID_MIN_SDK LESS 28)
+    set_property(TARGET ${PROJECT} APPEND PROPERTY QT_ANDROID_EXTRA_LIBS
+        "$ENV{LEGACY_ENTROPY_LIB}")
+endif()
 
 find_package(awg-android REQUIRED)
 set_property(TARGET ${PROJECT} APPEND PROPERTY QT_ANDROID_EXTRA_LIBS

@@ -113,7 +113,13 @@ object Log {
     fun init(context: Context) {
         v(TAG, "Init Log")
         logDir = File(context.cacheDir, "logs")
-        val processName = Application.getProcessName()
+        val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Application.getProcessName()
+        } else {
+            val manager = context.getSystemService(android.app.ActivityManager::class.java)
+            manager?.runningAppProcesses?.firstOrNull { it.pid == Process.myPid() }?.processName
+                ?: context.packageName
+        }
         val stream = if (':' in processName && !processName.endsWith(TILE_SERVICE_PROCESS_SUFFIX)) {
             STREAM_TUNNEL
         } else {

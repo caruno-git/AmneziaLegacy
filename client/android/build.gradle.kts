@@ -64,7 +64,9 @@ android {
             packaging {
                 resources.excludes += "DebugProbesKt.bin"
             }
-            signingConfig = signingConfigs["release"]
+            if (System.getenv("QT_ANDROID_KEYSTORE_PATH") != null) {
+                signingConfig = signingConfigs["release"]
+            }
         }
 
         create("fdroid") {
